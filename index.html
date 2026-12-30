@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7f4">
+  <meta name="description" content="จดหมายปีใหม่ฉบับพิเศษถึง Jasmine">
+  <title>จดหมายปีใหม่ถึง Jasmine 💌</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #503c50;
+      --muted: #8b7788;
+      --pink: #f18aaa;
+      --deep-pink: #df668e;
+      --cream: #fffaf6;
+      --lavender: #f3efff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 18px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 18%, #ffe5e9 0, transparent 27%),
+        radial-gradient(ellipse at 88% 82%, #e9e3ff 0, transparent 30%),
+        linear-gradient(145deg, #fff9f3, #fff4f7 55%, #f7f4ff);
+      font-family: "Leelawadee UI", "Th Sarabun New", Tahoma, sans-serif;
+    }
+
+    button, input { font: inherit; }
+    [hidden] { display: none !important; }
+
+    .envelope-screen {
+      width: min(100%, 510px);
+      text-align: center;
+      animation: arrive .7s ease both;
+    }
+
+    .envelope-screen h1 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 2.7rem);
+    }
+
+    .envelope-screen p {
+      margin: 12px 0 25px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .envelope-button {
+      display: block;
+      width: min(100%, 330px);
+      margin: 0 auto;
+      padding: 22px;
+      border: 0;
+      border-radius: 26px;
+      background: rgb(255 255 255 / 75%);
+      box-shadow: 0 18px 45px rgb(105 70 105 / 14%);
+      cursor: pointer;
+      perspective: 800px;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .envelope-button:hover {
+      transform: translateY(-5px) rotate(-1deg);
+      box-shadow: 0 24px 55px rgb(105 70 105 / 20%);
+    }
+
+    .envelope-button:focus-visible {
+      outline: 3px solid #c1a5f0;
+      outline-offset: 4px;
+    }
+
+    .envelope-art {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.55;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #ffc8d5, #f59ab5);
+      box-shadow: 0 8px 15px rgb(194 98 130 / 18%);
+    }
+
+    .envelope-letter {
+      position: absolute;
+      z-index: 1;
+      top: 9%;
+      left: 12%;
+      width: 76%;
+      height: 80%;
+      display: grid;
+      align-content: center;
+      border-radius: 8px;
+      color: #96617e;
+      background: #fffaf5;
+      font-size: 1.15rem;
+      transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      z-index: 3;
+      inset: 0 0 auto;
+      height: 62%;
+      border-radius: 10px 10px 0 0;
+      background: #ee8da8;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform .55s ease, z-index 0s .25s;
+    }
+
+    .envelope-front {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(145deg, transparent 49.5%, #f6afc2 50%) left / 50% 100% no-repeat,
+        linear-gradient(215deg, transparent 49.5%, #ffd0dc 50%) right / 50% 100% no-repeat;
+      clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .envelope-seal {
+      position: absolute;
+      z-index: 4;
+      top: 47%;
+      left: 50%;
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 3px solid #fff2f5;
+      border-radius: 50%;
+      color: white;
+      background: #e66e93;
+      font-size: 1.35rem;
+      transform: translate(-50%, -50%);
+      transition: opacity .2s ease;
+    }
+
+    .envelope-screen.opening .envelope-flap { z-index: 0; transform: rotateX(180deg); }
+    .envelope-screen.opening .envelope-letter { transform: translateY(-75px); }
+    .envelope-screen.opening .envelope-seal { opacity: 0; }
+
+    .open-hint {
+      display: inline-block;
+      margin-top: 20px;
+      color: #a25778;
+      font-weight: 700;
+      animation: hint-pulse 1.7s ease-in-out infinite;
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: -1;
+      font-size: clamp(18px, 3vw, 30px);
+      animation: float 5s ease-in-out infinite;
+      user-select: none;
+    }
+
+    .confetti.one { top: 8%; left: 9%; }
+    .confetti.two { top: 18%; right: 10%; animation-delay: -1.3s; }
+    .confetti.three { bottom: 12%; left: 13%; animation-delay: -2.5s; }
+    .confetti.four { right: 12%; bottom: 14%; animation-delay: -.7s; }
+
+    .ambient-hearts {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-hearts span {
+      position: absolute;
+      bottom: -50px;
+      color: rgb(225 125 163 / 45%);
+      animation: rise 12s linear infinite;
+      user-select: none;
+    }
+
+    .ambient-hearts span:nth-child(1) { left: 6%; font-size: 20px; animation-delay: -2s; }
+    .ambient-hearts span:nth-child(2) { left: 22%; font-size: 13px; animation-delay: -9s; }
+    .ambient-hearts span:nth-child(3) { left: 43%; font-size: 17px; animation-delay: -5s; }
+    .ambient-hearts span:nth-child(4) { left: 68%; font-size: 22px; animation-delay: -11s; }
+    .ambient-hearts span:nth-child(5) { left: 86%; font-size: 15px; animation-delay: -7s; }
+    .ambient-hearts span:nth-child(6) { left: 96%; font-size: 19px; animation-delay: -3s; }
+
+    .card {
+      width: min(100%, 510px);
+      padding: clamp(24px, 6vw, 44px);
+      border: 1px solid #fff;
+      border-radius: 30px;
+      background: rgb(255 255 255 / 88%);
+      box-shadow: 0 24px 70px rgb(105 70 105 / 13%), 0 5px 16px rgb(105 70 105 / 6%);
+      text-align: center;
+      backdrop-filter: blur(8px);
+      animation: arrive .7s ease both;
+    }
+
+    .card > * {
+      animation: pop-in .65s cubic-bezier(.2, .75, .3, 1) both;
+    }
+
+    .card > :nth-child(1) { animation-delay: .12s; }
+    .card > :nth-child(2) { animation-delay: .2s; }
+    .card > :nth-child(3) { animation-delay: .28s; }
+    .card > :nth-child(4) { animation-delay: .36s; }
+    .card > :nth-child(5) { animation-delay: .42s; }
+    .card > :nth-child(6) { animation-delay: .48s; }
+    .card > :nth-child(7) { animation-delay: .54s; }
+    .card > :nth-child(8) { animation-delay: .6s; }
+    .card > :nth-child(9) { animation-delay: .66s; }
+    .card > :nth-child(10) { animation-delay: .72s; }
+    .card { width: min(100%, 570px); }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      color: #a85d7d;
+      background: #fff0f4;
+      font-size: .9rem;
+      letter-spacing: .02em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      line-height: 1.2;
+    }
+
+    .intro {
+      margin: 12px 0 22px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .photo-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 25px 0;
+    }
+
+    .photo-wrap {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 5px solid white;
+      border-radius: 17px;
+      background: linear-gradient(135deg, #ffe5eb, #eee8ff);
+      box-shadow: 0 8px 20px rgb(109 73 107 / 14%);
+      transition: transform .3s ease, box-shadow .3s ease;
+      animation: photo-sway 5s ease-in-out infinite;
+    }
+
+    .photo-wrap:nth-child(2) { animation-delay: -1.5s; }
+    .photo-wrap:nth-child(3) { animation-delay: -3s; }
+
+    .photo-wrap:hover {
+      z-index: 1;
+      transform: translateY(-5px) rotate(-2deg) scale(1.05);
+      box-shadow: 0 15px 28px rgb(109 73 107 / 20%);
+    }
+
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      display: none;
+      object-fit: cover;
+    }
+
+    .photo-wrap img[src] { animation: photo-reveal .55s ease both; }
+
+    .photo-placeholder {
+      height: 100%;
+      padding: 8px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 3px;
+      color: #9b7893;
+    }
+
+    .photo-placeholder .camera { font-size: clamp(1.3rem, 5vw, 2rem); }
+    .photo-placeholder span:last-child { font-size: clamp(.62rem, 2.5vw, .78rem); }
+
+    .question {
+      margin: 0 auto 22px;
+      font-size: clamp(1.25rem, 5vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .buttons {
+      position: relative;
+      height: 155px;
+    }
+
+    .answer {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      min-width: 155px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      transform: translateX(-50%);
+      transition: left .18s ease, top .18s ease, transform .2s, box-shadow .2s;
+    }
+
+    .answer:focus-visible { outline: 3px solid #c1a5f0; outline-offset: 3px; }
+
+    .yes {
+      color: white;
+      background: linear-gradient(135deg, var(--pink), var(--deep-pink));
+      box-shadow: 0 7px 16px rgb(223 102 142 / 28%);
+    }
+
+    .yes:hover {
+      transform: translate(-50%, -3px);
+      box-shadow: 0 11px 24px rgb(223 102 142 / 40%);
+    }
+
+    .maybe {
+      top: 72px;
+      color: #78677b;
+      background: #f4f0f8;
+    }
+
+    .maybe:hover { transform: translate(-50%, -3px); }
+    .maybe.is-moving { transform: none; }
+
+    .response {
+      min-height: 30px;
+      margin: 17px 0 0;
+      color: #c2577f;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    footer {
+      margin-top: 23px;
+      color: #ad9daa;
+      font-size: .8rem;
+    }
+
+    .heart {
+      position: fixed;
+      z-index: 3;
+      top: -30px;
+      pointer-events: none;
+      animation: fall 3s linear forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-8deg); }
+      50% { transform: translateY(-12px) rotate(8deg); }
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(16px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes hint-pulse {
+      0%, 100% { opacity: .7; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes photo-sway {
+      0%, 100% { rotate: -1deg; }
+      50% { rotate: 1deg; }
+    }
+
+    @keyframes photo-reveal {
+      from { opacity: 0; transform: scale(1.06); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes rise {
+      0% { transform: translate3d(0, 0, 0) rotate(-12deg); opacity: 0; }
+      12% { opacity: .8; }
+      88% { opacity: .7; }
+      100% { transform: translate3d(30px, -115vh, 0) rotate(18deg); opacity: 0; }
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-hearts" aria-hidden="true">
+    <span>♡</span><span>♡</span><span>♡</span><span>♡</span><span>♡</span><span>♡</span>
+  </div>
+  <span class="confetti one" aria-hidden="true">✨</span>
+  <span class="confetti two" aria-hidden="true">💖</span>
+  <span class="confetti three" aria-hidden="true">🎀</span>
+  <span class="confetti four" aria-hidden="true">🌟</span>
+
+  <section class="envelope-screen" id="envelope-screen" aria-labelledby="envelope-heading">
+    <div class="eyebrow">💌 จดหมายพิเศษต้อนรับปีใหม่ 💌</div>
+    <h1 id="envelope-heading">ถึง Jasmine คนโปรด</h1>
+    <p>มีข้อความเล็ก ๆ อยากบอกก่อนเริ่มปีใหม่นี้...</p>
+    <button class="envelope-button" id="open-letter" type="button" aria-label="เปิดจดหมายถึง Jasmine">
+      <span class="envelope-art" aria-hidden="true">
+        <span class="envelope-letter">ถึง Jasmine 💕</span>
+        <span class="envelope-flap"></span>
+        <span class="envelope-front"></span>
+        <span class="envelope-seal">♥</span>
+      </span>
+    </button>
+    <span class="open-hint" aria-hidden="true">แตะซองเพื่อเปิดจดหมาย ✨</span>
+  </section>
+
+  <main class="card" id="love-letter" hidden>
+    <div class="eyebrow">🎆 Happy New Year 2027 🎆</div>
+    <h1>สวัสดีปีใหม่นะ<br>Jasmine คนโปรด 💌</h1>
+    <p class="intro">Happy New Year นะ Jasmine 💖 อยู่ด้วยกันมาอีกปีแล้วนะ<br>ปีนี้ก็อย่าดื้อมากนะไออ้วน รักที่สุดเลย 🥰</p>
+
+    <div class="photo-gallery" aria-label="รูปความทรงจำของเรา">
+      <div class="photo-wrap">
+        <img src="photo-1.jpg" alt="รูปความทรงจำของเรารูปที่ 1" loading="lazy">
+        <div class="photo-placeholder">
+          <span class="camera" aria-hidden="true">📸</span>
+          <span>โมเมนต์น่ารัก ๆ</span>
+        </div>
+      </div>
+      <div class="photo-wrap">
+        <img src="photo-2.jpg" alt="รูปความทรงจำของเรารูปที่ 2" loading="lazy">
+        <div class="photo-placeholder">
+          <span class="camera" aria-hidden="true">🌷</span>
+          <span>รูปทริปของเรา</span>
+        </div>
+      </div>
+      <div class="photo-wrap">
+        <img src="photo-3.jpg" alt="รูปความทรงจำของเรารูปที่ 3" loading="lazy">
+        <div class="photo-placeholder">
+          <span class="camera" aria-hidden="true">💞</span>
+          <span>รูปที่ชอบที่สุด</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="question">ปีใหม่นี้...<br>มาเก็บความทรงจำดี ๆ ด้วยกันอีกปีนะ? 🥺</p>
+    <div class="buttons">
+      <button class="answer yes" id="yes-button" type="button">แน่นอนเลย 💖</button>
+      <button class="answer maybe" id="maybe-button" type="button">ไม่ 🙈</button>
+    </div>
+    <p class="response" id="response" aria-live="polite"></p>
+    <footer>ขอให้ปีนี้เป็นปีที่มีเราอยู่ด้วยกันนะ ✨</footer>
+  </main>
+
+  <script>
+    const response = document.querySelector("#response");
+    const envelopeScreen = document.querySelector("#envelope-screen");
+    const loveLetter = document.querySelector("#love-letter");
+    const noButton = document.querySelector("#maybe-button");
+    const buttonArea = document.querySelector(".buttons");
+
+    document.querySelectorAll(".photo-wrap img").forEach((image) => {
+      const placeholder = image.nextElementSibling;
+      image.addEventListener("load", () => {
+        image.style.display = "block";
+        placeholder.hidden = true;
+      });
+      image.addEventListener("error", () => {
+        image.style.display = "none";
+        placeholder.hidden = false;
+      });
+    });
+
+    document.querySelector("#open-letter").addEventListener("click", () => {
+      envelopeScreen.classList.add("opening");
+      document.querySelector("#open-letter").disabled = true;
+      const revealLetter = () => {
+        envelopeScreen.hidden = true;
+        loveLetter.hidden = false;
+      };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        revealLetter();
+      } else {
+        window.setTimeout(revealLetter, 850);
+      }
+    });
+
+    document.querySelector("#yes-button").addEventListener("click", () => {
+      response.textContent = "เย้! ปีใหม่นี้ก็มีเธออยู่ด้วยกันอีกปีแล้ว รักที่สุดเลย 💞";
+      for (let i = 0; i < 36; i++) {
+        const heart = document.createElement("span");
+        heart.className = "heart";
+        heart.textContent = ["💖", "💕", "💗", "✨", "🎉"][i % 5];
+        heart.style.left = `${Math.random() * 100}vw`;
+        heart.style.animationDelay = `${Math.random() * 1.8}s`;
+        heart.style.fontSize = `${16 + Math.random() * 18}px`;
+        document.body.append(heart);
+        heart.addEventListener("animationend", () => heart.remove(), { once: true });
+      }
+    });
+
+    function dodgeNoButton() {
+      const maxLeft = Math.max(0, buttonArea.clientWidth - noButton.offsetWidth);
+      const maxTop = Math.max(58, buttonArea.clientHeight - noButton.offsetHeight);
+      const nextLeft = Math.random() * maxLeft;
+      const nextTop = 58 + Math.random() * (maxTop - 58);
+      noButton.classList.add("is-moving");
+      noButton.style.left = `${nextLeft}px`;
+      noButton.style.top = `${nextTop}px`;
+      response.textContent = "แฮ่! กดเราไม่ทันหรอก 😝";
+    }
+
+    noButton.addEventListener("pointerenter", dodgeNoButton);
+    noButton.addEventListener("click", dodgeNoButton);
+  </script>
+</body>
+</html>
